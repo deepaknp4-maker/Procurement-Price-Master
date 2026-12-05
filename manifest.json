@@ -1,15 +1,20 @@
 {
-  "name": "Mess Manager",
-  "short_name": "Mess App",
+  "name": "Procurement & Rate Master",
+  "short_name": "Rate Master",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#0f766e",
+  "background_color": "#047857",
   "theme_color": "#0d9488",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/1046/1046784.png",
+      "src": "https://cdn-icons-png.flaticon.com/512/2331/2331943.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2331/2331943.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
