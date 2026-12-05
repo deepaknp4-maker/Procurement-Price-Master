@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NPD Connect - Web App</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --secondary: #475569;
+      --secondary-hover: #334155;
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      background: var(--card-bg);
+      border-radius: 14px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      border: 1px solid #e2e8f0;
+      overflow: hidden;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #ffffff;
+      padding: 24px 28px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .header p {
+      font-size: 13px;
+      opacity: 0.85;
+      margin-top: 4px;
+    }
+
+    .content {
+      padding: 28px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 14px;
+      font-family: inherit;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    button:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--secondary);
+      color: #ffffff;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--secondary-hover);
+    }
+
+    .output-section {
+      margin-top: 24px;
+    }
+
+    .output-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    pre {
+      background: #0f172a;
+      color: #38bdf8;
+      padding: 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.5;
+      min-height: 80px;
+    }
+
+    .footer {
+      text-align: center;
+      padding: 16px;
+      background-color: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .footer strong {
+      color: var(--text-main);
+    }
+
+    @media (max-width: 480px) {
+      .btn-group {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <h1>NPD Connect</h1>
+      <p>Smart Data Management &amp; Sync Portal</p>
+    </div>
+
+    <div class="content">
+      <form id="npdForm">
+        <div class="form-group">
+          <label for="name">Name / Title</label>
+          <input type="text" id="name" name="name" placeholder="Enter name or title" required />
+        </div>
+
+        <div class="form-group">
+          <label for="message">Details / Message</label>
+          <textarea id="message" name="message" rows="3" placeholder="Enter details here..." required></textarea>
+        </div>
+
+        <div class="btn-group">
+          <button type="submit" class="btn-primary" id="submitBtn">Submit Data (POST)</button>
+          <button type="button" class="btn-secondary" id="fetchBtn">Fetch Records (GET)</button>
+        </div>
+      </form>
+
+      <div class="output-section">
+        <span class="output-label">Server Response</span>
+        <pre id="output">Ready. Waiting for action...</pre>
+      </div>
+    </div>
+
+    <div class="footer">
+      Designed and developed by <strong>Deepak</strong>
+    </div>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzGAhHNdaqdZnz38fR0PsGP45XQQnr99CN7EdiMgET0VftKEfpoLRKtXhegGma5T5Ad_A/exec";
+    
+    const form = document.getElementById("npdForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const fetchBtn = document.getElementById("fetchBtn");
+    const outputEl = document.getElementById("output");
+
+    // GET Request (doGet)
+    fetchBtn.addEventListener("click", async () => {
+      outputEl.textContent = "Fetching data from server...";
+      fetchBtn.disabled = true;
+
+      try {
+        const response = await fetch(SCRIPT_URL);
+        const text = await response.text();
+        try {
+          const json = JSON.parse(text);
+          outputEl.textContent = JSON.stringify(json, null, 2);
+        } catch {
+          outputEl.textContent = text;
+        }
+      } catch (error) {
+        outputEl.textContent = "Error fetching data: " + error.message;
+      } finally {
+        fetchBtn.disabled = false;
+      }
+    });
+
+    // POST Request (doPost)
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      outputEl.textContent = "Sending data to server...";
+      submitBtn.disabled = true;
+
+      const payload = {
+        name: document.getElementById("name").value.trim(),
+        message: document.getElementById("message").value.trim(),
+        timestamp: new Date().toISOString()
+      };
+
+      try {
+        const response = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "text/plain;charset=utf-8"
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const text = await response.text();
+        try {
+          const json = JSON.parse(text);
+          outputEl.textContent = JSON.stringify(json, null, 2);
+        } catch {
+          outputEl.textContent = text;
+        }
+        form.reset();
+      } catch (error) {
+        outputEl.textContent = "Error sending data: " + error.message;
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+  </script>
+
+</body>
+</html>
