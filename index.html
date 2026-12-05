@@ -1,9 +1,19 @@
 <!DOCTYPE html>
-<html lang="ml">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Procurement & Rate Master</title>
+
+  <!-- PWA / Standalone App Meta & Manifest -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0d9488" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Rate Master" />
+  <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2331/2331943.png" />
+
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 
@@ -21,7 +31,6 @@
       background-attachment: fixed;
     }
 
-    /* പ്രൊക്യൂർമെന്റ് / സൈറ്റ് പ്ലാനിംഗ് ഗ്രിഡ് പാറ്റേൺ */
     body::before {
       content: "";
       position: fixed;
@@ -69,6 +78,13 @@
       color: rgba(255, 255, 255, 0.9);
     }
 
+    .banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .pill-live {
       background: rgba(255, 255, 255, 0.18);
       border: 1px solid rgba(255, 255, 255, 0.35);
@@ -77,6 +93,23 @@
       font-size: 12px;
       font-weight: 700;
       backdrop-filter: blur(6px);
+    }
+
+    .btn-install {
+      background: #ffffff;
+      color: #047857;
+      border: none;
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: none;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+    }
+
+    .btn-install.show {
+      display: inline-block;
     }
 
     .tabs {
@@ -356,9 +389,12 @@
   <div class="top-banner">
     <div>
       <h1>📦 Procurement & Rate Master</h1>
-      <p>Smart Rate Comparison · Spot Requests · Daily Purchase History</p>
+      <p>Rate Comparison · Spot Requests · Daily Purchase History</p>
     </div>
-    <div class="pill-live" id="syncStatus">⟳ Syncing...</div>
+    <div class="banner-actions">
+      <button class="btn-install" id="installBtn" onclick="installApp()">⬇ Install App</button>
+      <div class="pill-live" id="syncStatus">⟳ Syncing...</div>
+    </div>
   </div>
 
   <div class="tabs">
@@ -369,43 +405,43 @@
   <!-- TAB 1: RATE MASTER -->
   <div id="tabRate">
     <div class="card">
-      <h3>🔍 വില പരിശോധിക്കുക & എഡിറ്റ് ചെയ്യുക</h3>
-      <input type="text" id="rateSearch" placeholder="മെറ്റീരിയൽ സെർച്ച് ചെയ്യുക (ഹൈഫൻ/സ്പേസ് ഇല്ലെങ്കിലും മതി, ഉദാ: v belt 54)..." oninput="renderRates()" />
+      <h3>🔍 Price Lookup & Quick Edit</h3>
+      <input type="text" id="rateSearch" placeholder="Search item (hyphens/spaces optional, e.g. v belt 54)..." oninput="renderRates()" />
       <div id="rateLookupSummary"></div>
       <div id="rateList"></div>
     </div>
 
     <div class="card">
-      <h3>➕ പുതിയ റേറ്റ് ചേർക്കുക</h3>
+      <h3>➕ Add New Rate</h3>
       <form onsubmit="addRateEntry(event)">
         <div class="grid-2">
           <div>
-            <label>മെറ്റീരിയലിന്റെ പേര്</label>
-            <input type="text" id="rItem" required placeholder="ഉദാ: V-Belt A-54" />
+            <label>Item Name</label>
+            <input type="text" id="rItem" required placeholder="e.g. V-Belt A-54" />
           </div>
           <div>
-            <label>ഷോപ്പിന്റെ പേര്</label>
-            <input type="text" id="rShop" required placeholder="കടയുടെ പേര്" />
+            <label>Shop Name</label>
+            <input type="text" id="rShop" required placeholder="Shop name" />
           </div>
         </div>
         <div class="grid-2">
           <div>
-            <label>വില (Price)</label>
-            <input type="number" step="0.01" id="rPrice" required placeholder="₹" />
+            <label>Price</label>
+            <input type="number" step="0.01" id="rPrice" required placeholder="0.00" />
           </div>
           <div>
-            <label>തീയതി</label>
+            <label>Date</label>
             <input type="date" id="rDate" required />
           </div>
         </div>
-        <button class="btn btn-primary" type="submit">Rate Master-ൽ സേവ് ചെയ്യുക</button>
+        <button class="btn btn-primary" type="submit">Save to Rate Master</button>
         <div class="toast" id="rateToast"></div>
       </form>
     </div>
 
     <div class="card">
-      <h3>📤 CSV / Excel ഫയൽ അപ്‌ലോഡ് ചെയ്യുക</h3>
-      <div class="muted" style="margin-bottom:8px;">CSV ഫയലിൽ <strong>Item, Shop, Price</strong> എന്ന ക്രമത്തിൽ കോളങ്ങൾ ഉണ്ടായിരിക്കണം.</div>
+      <h3>📤 Upload CSV / Excel File</h3>
+      <div class="muted" style="margin-bottom:8px;">CSV columns order: <strong>Item, Shop, Price</strong></div>
       <input type="file" id="csvFile" accept=".csv,.txt" onchange="uploadCsv(event)" />
       <div class="toast" id="csvToast"></div>
     </div>
@@ -414,37 +450,37 @@
   <!-- TAB 2: REQUESTS & BUY -->
   <div id="tabReq" style="display:none;">
     <div class="card">
-      <h3>⚡ സ്പോട്ട് റിക്വസ്റ്റ് ചേർക്കുക</h3>
+      <h3>⚡ Add Spot Request</h3>
       <form onsubmit="addRequestEntry(event)">
         <div class="grid-2">
           <div>
-            <label>പ്രൊജക്റ്റ് / ആളിന്റെ പേര്</label>
-            <input type="text" id="qRequester" required placeholder="ഉദാ: Site A / Rahul" />
+            <label>Project / Requester Name</label>
+            <input type="text" id="qRequester" required placeholder="e.g. Site A / Rahul" />
           </div>
           <div>
-            <label>മെറ്റീരിയലിന്റെ പേര്</label>
-            <input type="text" id="qItem" list="knownItemsList" required placeholder="സാധനത്തിന്റെ പേര്" oninput="suggestCheapestShop()" />
+            <label>Item Name</label>
+            <input type="text" id="qItem" list="knownItemsList" required placeholder="Material name" oninput="suggestCheapestShop()" />
             <datalist id="knownItemsList"></datalist>
           </div>
         </div>
         <div class="grid-2">
           <div>
-            <label>അളവ് (Qty)</label>
-            <input type="text" id="qQty" value="1" placeholder="ഉദാ: 2 pcs, 5m" />
+            <label>Quantity (Qty)</label>
+            <input type="text" id="qQty" value="1" placeholder="e.g. 2 pcs, 5m" />
           </div>
           <div>
-            <label>ഷോപ്പ് (Optional - നിർബന്ധമില്ല)</label>
-            <input type="text" id="qShop" placeholder="ഓട്ടോ അല്ലെങ്കിൽ കടയുടെ പേര്" />
+            <label>Shop (Optional)</label>
+            <input type="text" id="qShop" placeholder="Optional shop name" />
           </div>
         </div>
         <div class="muted" id="shopSuggestion" style="margin-top:7px;"></div>
-        <button class="btn btn-primary" type="submit">റിക്വസ്റ്റ് ലിസ്റ്റിൽ ചേർക്കുക</button>
+        <button class="btn btn-primary" type="submit">Add to Request List</button>
         <div class="toast" id="reqToast"></div>
       </form>
     </div>
 
     <div class="card">
-      <h3>📋 റിക്വസ്റ്റ് ലിസ്റ്റ് & ഡേറ്റ്-വൈസ് ഹിസ്റ്ററി</h3>
+      <h3>📋 Request List & Date-Wise History</h3>
       <div class="chips">
         <button class="chip active" id="chipPending" onclick="setStatusFilter('Pending')">Pending</button>
         <button class="chip" id="chipBought" onclick="setStatusFilter('Bought')">Bought</button>
@@ -453,16 +489,16 @@
 
       <div class="grid-2">
         <div>
-          <label>സെർച്ച് / ഫിൽട്ടർ</label>
-          <input type="text" id="reqFilterText" placeholder="പേര്, ഐറ്റം, ഷോപ്പ്..." oninput="renderRequests()" />
+          <label>Filter / Search</label>
+          <input type="text" id="reqFilterText" placeholder="Requester, item, shop..." oninput="renderRequests()" />
         </div>
         <div>
           <label>Sort By</label>
           <select id="reqSort" onchange="renderRequests()">
-            <option value="newest">പുതിയത് ആദ്യം</option>
-            <option value="requester">പ്രൊജക്റ്റ് / ആളിന്റെ പേര് (A-Z)</option>
-            <option value="shop">ഷോപ്പ് (A-Z)</option>
-            <option value="item">ഐറ്റം (A-Z)</option>
+            <option value="newest">Newest First</option>
+            <option value="requester">Project / Requester (A-Z)</option>
+            <option value="shop">Shop (A-Z)</option>
+            <option value="item">Item (A-Z)</option>
           </select>
         </div>
       </div>
@@ -475,12 +511,12 @@
 <!-- BUY MODAL -->
 <div class="modal-backdrop" id="buyModal">
   <div class="modal">
-    <h3>✅ BUY Confirm</h3>
+    <h3>✅ Confirm BUY</h3>
     <div class="muted" id="buyModalItemInfo"></div>
-    <label>ഷോപ്പിന്റെ പേര് (Optional)</label>
-    <input type="text" id="buyShopInput" placeholder="വാങ്ങിയ കടയുടെ പേര്" />
-    <label>പുതിയ വില / വാങ്ങിയ വില (Optional)</label>
-    <input type="number" step="0.01" id="buyPriceInput" placeholder="വില മാറ്റമുണ്ടെങ്കിൽ നൽകുക" />
+    <label>Shop Name (Optional)</label>
+    <input type="text" id="buyShopInput" placeholder="Purchased shop name" />
+    <label>New / Bought Price (Optional)</label>
+    <input type="number" step="0.01" id="buyPriceInput" placeholder="Enter price to update Rate Master" />
     <div class="modal-actions">
       <button class="btn btn-ghost" style="flex:1;" onclick="confirmBuy(true)">Skip & Mark Bought</button>
       <button class="btn btn-green" style="flex:1;" onclick="confirmBuy(false)">Save & Mark Bought</button>
@@ -492,11 +528,11 @@
 <!-- EDIT RATE MODAL -->
 <div class="modal-backdrop" id="editRateModal">
   <div class="modal">
-    <h3>✏️ വില അപ്‌ഡേറ്റ് ചെയ്യുക</h3>
+    <h3>✏️ Update Rate</h3>
     <div class="muted" id="editRateInfo"></div>
-    <label>ഷോപ്പിന്റെ പേര്</label>
+    <label>Shop Name</label>
     <input type="text" id="editRateShop" />
-    <label>പുതിയ വില (₹)</label>
+    <label>New Price</label>
     <input type="number" step="0.01" id="editRatePrice" required />
     <div class="modal-actions">
       <button class="btn btn-ghost" style="flex:1;" onclick="closeEditRateModal()">Cancel</button>
@@ -512,14 +548,42 @@
   let statusFilter = "Pending";
   let activeBuyReq = null;
   let activeEditRate = null;
+  let deferredInstallPrompt = null;
 
   document.getElementById("rDate").valueAsDate = new Date();
 
-  // ഹൈഫൻ, സ്പേസ്, കോമ, ചിഹ്നങ്ങൾ എന്നിവ മാറ്റി താരതമ്യം ചെയ്യാൻ
+  // Service Worker Registration
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch((err) => {
+        console.error("SW registration failed:", err);
+      });
+    });
+  }
+
+  // Android / Desktop PWA Install Prompt
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    document.getElementById("installBtn").classList.add("show");
+  });
+
+  async function installApp() {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    await deferredInstallPrompt.userChoice;
+    deferredInstallPrompt = null;
+    document.getElementById("installBtn").classList.remove("show");
+  }
+
+  window.addEventListener("appinstalled", () => {
+    document.getElementById("installBtn").classList.remove("show");
+  });
+
   function norm(str) {
     return String(str || "")
       .toLowerCase()
-      .replace(/[^a-z0-9\u0D00-\u0D7F]+/g, "");
+      .replace(/[^a-z0-9]+/g, "");
   }
 
   function fuzzyMatch(text, queryNorm) {
@@ -527,15 +591,14 @@
     const nText = norm(text);
     if (nText.includes(queryNorm)) return true;
 
-    // വാക്കുകൾ മാറി വന്നാലും (ഉദാ: "belt v 54" vs "v belt 54") കണ്ടെത്താൻ
     const tokens = String(text || "")
       .toLowerCase()
-      .split(/[^a-z0-9\u0D00-\u0D7F]+/)
+      .split(/[^a-z0-9]+/)
       .map(t => norm(t))
       .filter(Boolean);
     const qTokens = String(document.getElementById("rateSearch").value || "")
       .toLowerCase()
-      .split(/[^a-z0-9\u0D00-\u0D7F]+/)
+      .split(/[^a-z0-9]+/)
       .map(t => norm(t))
       .filter(Boolean);
 
@@ -604,7 +667,7 @@
 
     matches.sort((a, b) => a.price - b.price);
     const best = matches[0];
-    box.innerHTML = `💡 ഏറ്റവും കുറഞ്ഞ റേറ്റ്: <strong>₹${best.price}</strong> (${escapeHtml(best.shop || "N/A")}) — <a href="#" onclick="applySuggestedShop('${escapeJs(best.shop)}');return false;">Shop fill ചെയ്യുക</a>`;
+    box.innerHTML = `💡 Lowest Rate: <strong>${best.price}</strong> (${escapeHtml(best.shop || "N/A")}) — <a href="#" onclick="applySuggestedShop('${escapeJs(best.shop)}');return false;">Fill Shop</a>`;
   }
 
   function applySuggestedShop(shop) {
@@ -630,18 +693,18 @@
 
       summaryBox.innerHTML = `
         <div class="cheapest-box">
-          <div class="cheapest-title">🏆 ഏറ്റവും കുറഞ്ഞ വില: ₹${cheapest.price} — ${escapeHtml(cheapest.shop || "Shop N/A")}</div>
-          <div class="cheapest-sub">Item: ${escapeHtml(cheapest.item)} · ആകെ ${filtered.length} റെക്കോർഡുകൾ കണ്ടു</div>
+          <div class="cheapest-title">🏆 Cheapest Rate: ${cheapest.price} — ${escapeHtml(cheapest.shop || "Shop N/A")}</div>
+          <div class="cheapest-sub">Item: ${escapeHtml(cheapest.item)} · ${filtered.length} record(s) matched</div>
         </div>
       `;
     } else if (qNorm && !filtered.length) {
-      summaryBox.innerHTML = `<div class="muted" style="margin:8px 0;">ഈ പേരിൽ റേറ്റുകൾ ഒന്നും കണ്ടില്ല. താഴെ പുതിയതായി ചേർക്കാം.</div>`;
+      summaryBox.innerHTML = `<div class="muted" style="margin:8px 0;">No matching rates found. You can add it below.</div>`;
     } else {
       summaryBox.innerHTML = "";
     }
 
     if (!filtered.length) {
-      listBox.innerHTML = `<div class="muted" style="padding:10px 0;">റേറ്റുകൾ ഒന്നും ഇതുവരെ ചേർത്തിട്ടില്ല.</div>`;
+      listBox.innerHTML = `<div class="muted" style="padding:10px 0;">No rates added yet.</div>`;
       return;
     }
 
@@ -657,7 +720,7 @@
             <div class="muted">${escapeHtml(r.shop || "No Shop")} · Updated: ${escapeHtml(r.updated || "-")}</div>
           </div>
           <div style="display:flex; align-items:center; gap:8px;">
-            <div class="price-tag">₹${r.price}</div>
+            <div class="price-tag">${r.price}</div>
             <button class="btn btn-ghost" onclick="openEditRate(${r.rowIndex}, '${escapeJs(r.item)}', '${escapeJs(r.shop)}', ${r.price})">✏️ Edit</button>
           </div>
         </div>
@@ -724,7 +787,7 @@
     document.getElementById("rItem").value = "";
     document.getElementById("rPrice").value = "";
     document.getElementById("rateToast").style.color = "#15803d";
-    document.getElementById("rateToast").textContent = "✔ Rate Master-ൽ ചേർത്തു!";
+    document.getElementById("rateToast").textContent = "✔ Saved to Rate Master!";
   }
 
   async function uploadCsv(e) {
@@ -749,7 +812,7 @@
 
     if (!parsedRows.length) {
       document.getElementById("csvToast").style.color = "#dc2626";
-      document.getElementById("csvToast").textContent = "❌ ശരിയായ CSV ഡാറ്റ കണ്ടില്ല (Item, Shop, Price).";
+      document.getElementById("csvToast").textContent = "❌ Invalid CSV format. Expected: Item, Shop, Price";
       return;
     }
 
@@ -764,7 +827,7 @@
     refreshDatalist();
     renderRates();
     document.getElementById("csvToast").style.color = "#15803d";
-    document.getElementById("csvToast").textContent = `✔ ${parsedRows.length} ഐറ്റം അപ്‌ലോഡ് ചെയ്തു!`;
+    document.getElementById("csvToast").textContent = `✔ Uploaded ${parsedRows.length} item(s)!`;
     e.target.value = "";
   }
 
@@ -810,7 +873,7 @@
     document.getElementById("qShop").value = "";
     document.getElementById("shopSuggestion").textContent = "";
     document.getElementById("reqToast").style.color = "#15803d";
-    document.getElementById("reqToast").textContent = "✔ റിക്വസ്റ്റ് ചേർത്തു!";
+    document.getElementById("reqToast").textContent = "✔ Request added!";
     renderRequests();
   }
 
@@ -855,7 +918,7 @@
 
     const box = document.getElementById("requestList");
     if (!list.length) {
-      box.innerHTML = `<div class="muted" style="padding:12px 0;">ഈ ഫിൽട്ടറിൽ ഐറ്റങ്ങൾ ഒന്നും ഇല്ല.</div>`;
+      box.innerHTML = `<div class="muted" style="padding:12px 0;">No items found for this filter.</div>`;
       return;
     }
 
@@ -884,7 +947,7 @@
               <div class="muted">
                 👤 ${escapeHtml(r.requester || "-")}
                 ${r.shop ? ` · 🏪 ${escapeHtml(r.shop)}` : ""}
-                ${isBought && r.boughtPrice ? ` · 💰 ₹${r.boughtPrice}` : ""}
+                ${isBought && r.boughtPrice ? ` · 💰 ${r.boughtPrice}` : ""}
               </div>
             </div>
             <div>
