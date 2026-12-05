@@ -26,7 +26,6 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
 
-  // Google Apps Script API കോളുകൾ ക്യാഷ് ചെയ്യാതെ നേരിട്ട് നെറ്റ്‌വർക്കിലേക്ക് വിടുന്നു
   if (event.request.url.includes("script.google.com")) {
     return;
   }
