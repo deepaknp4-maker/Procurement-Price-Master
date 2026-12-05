@@ -149,8 +149,17 @@
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07);
     }
 
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
     h3 {
-      margin: 0 0 12px;
+      margin: 0;
       font-size: 16px;
       font-weight: 800;
       color: #0f172a;
@@ -206,6 +215,16 @@
     .btn:active { transform: scale(0.98); }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
+    .btn-add-top {
+      background: linear-gradient(135deg, #0d9488, #2563eb);
+      color: #fff;
+      padding: 9px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      border-radius: 11px;
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.24);
+    }
+
     .btn-primary {
       background: linear-gradient(135deg, #0d9488, #2563eb);
       color: #fff;
@@ -228,6 +247,27 @@
       color: #1e293b;
       padding: 8px 11px;
       font-size: 12px;
+    }
+
+    .btn-more {
+      width: 100%;
+      margin-top: 12px;
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1.5px solid #cbd5e1;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .list-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 600;
     }
 
     .cheapest-box {
@@ -286,7 +326,7 @@
       display: flex;
       gap: 7px;
       flex-wrap: wrap;
-      margin: 8px 0 10px;
+      margin: 4px 0 10px;
     }
 
     .chip {
@@ -367,7 +407,9 @@
       border-radius: 16px;
       padding: 18px;
       width: 100%;
-      max-width: 430px;
+      max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
       box-shadow: 0 14px 34px rgba(15, 23, 42, 0.25);
     }
 
@@ -405,38 +447,15 @@
   <!-- TAB 1: RATE MASTER -->
   <div id="tabRate">
     <div class="card">
-      <h3>🔍 Price Lookup & Quick Edit</h3>
-      <input type="text" id="rateSearch" placeholder="Search item (hyphens/spaces optional, e.g. v belt 54)..." oninput="renderRates()" />
+      <div class="card-head">
+        <h3>🔍 Price Lookup & Rates</h3>
+        <button class="btn btn-add-top" onclick="openAddRateModal()">+ Add New Rate</button>
+      </div>
+      <input type="text" id="rateSearch" placeholder="Search item (hyphens/spaces optional, e.g. v belt 54)..." oninput="onRateSearchChange()" />
       <div id="rateLookupSummary"></div>
+      <div class="list-meta" id="rateMeta"></div>
       <div id="rateList"></div>
-    </div>
-
-    <div class="card">
-      <h3>➕ Add New Rate</h3>
-      <form onsubmit="addRateEntry(event)">
-        <div class="grid-2">
-          <div>
-            <label>Item Name</label>
-            <input type="text" id="rItem" required placeholder="e.g. V-Belt A-54" />
-          </div>
-          <div>
-            <label>Shop Name</label>
-            <input type="text" id="rShop" required placeholder="Shop name" />
-          </div>
-        </div>
-        <div class="grid-2">
-          <div>
-            <label>Price</label>
-            <input type="number" step="0.01" id="rPrice" required placeholder="0.00" />
-          </div>
-          <div>
-            <label>Date</label>
-            <input type="date" id="rDate" required />
-          </div>
-        </div>
-        <button class="btn btn-primary" type="submit">Save to Rate Master</button>
-        <div class="toast" id="rateToast"></div>
-      </form>
+      <div id="rateMoreWrap"></div>
     </div>
 
     <div class="card">
@@ -450,37 +469,11 @@
   <!-- TAB 2: REQUESTS & BUY -->
   <div id="tabReq" style="display:none;">
     <div class="card">
-      <h3>⚡ Add Spot Request</h3>
-      <form onsubmit="addRequestEntry(event)">
-        <div class="grid-2">
-          <div>
-            <label>Project / Requester Name</label>
-            <input type="text" id="qRequester" required placeholder="e.g. Site A / Rahul" />
-          </div>
-          <div>
-            <label>Item Name</label>
-            <input type="text" id="qItem" list="knownItemsList" required placeholder="Material name" oninput="suggestCheapestShop()" />
-            <datalist id="knownItemsList"></datalist>
-          </div>
-        </div>
-        <div class="grid-2">
-          <div>
-            <label>Quantity (Qty)</label>
-            <input type="text" id="qQty" value="1" placeholder="e.g. 2 pcs, 5m" />
-          </div>
-          <div>
-            <label>Shop (Optional)</label>
-            <input type="text" id="qShop" placeholder="Optional shop name" />
-          </div>
-        </div>
-        <div class="muted" id="shopSuggestion" style="margin-top:7px;"></div>
-        <button class="btn btn-primary" type="submit">Add to Request List</button>
-        <div class="toast" id="reqToast"></div>
-      </form>
-    </div>
+      <div class="card-head">
+        <h3>📋 Request List & Date-Wise History</h3>
+        <button class="btn btn-add-top" onclick="openAddReqModal()">+ Add Spot Request</button>
+      </div>
 
-    <div class="card">
-      <h3>📋 Request List & Date-Wise History</h3>
       <div class="chips">
         <button class="chip active" id="chipPending" onclick="setStatusFilter('Pending')">Pending</button>
         <button class="chip" id="chipBought" onclick="setStatusFilter('Bought')">Bought</button>
@@ -490,11 +483,11 @@
       <div class="grid-2">
         <div>
           <label>Filter / Search</label>
-          <input type="text" id="reqFilterText" placeholder="Requester, item, shop..." oninput="renderRequests()" />
+          <input type="text" id="reqFilterText" placeholder="Requester, item, shop..." oninput="onReqFilterChange()" />
         </div>
         <div>
           <label>Sort By</label>
-          <select id="reqSort" onchange="renderRequests()">
+          <select id="reqSort" onchange="onReqFilterChange()">
             <option value="newest">Newest First</option>
             <option value="requester">Project / Requester (A-Z)</option>
             <option value="shop">Shop (A-Z)</option>
@@ -503,8 +496,56 @@
         </div>
       </div>
 
-      <div id="requestList" style="margin-top:10px;"></div>
+      <div class="list-meta" id="reqMeta"></div>
+      <div id="requestList" style="margin-top:6px;"></div>
+      <div id="reqMoreWrap"></div>
     </div>
+  </div>
+</div>
+
+<!-- ADD RATE MODAL -->
+<div class="modal-backdrop" id="addRateModal">
+  <div class="modal">
+    <h3>➕ Add New Rate</h3>
+    <form onsubmit="addRateEntry(event)">
+      <label>Item Name</label>
+      <input type="text" id="rItem" required placeholder="e.g. V-Belt A-54" />
+      <label>Shop Name</label>
+      <input type="text" id="rShop" required placeholder="Shop name" />
+      <label>Price</label>
+      <input type="number" step="0.01" id="rPrice" required placeholder="0.00" />
+      <label>Date</label>
+      <input type="date" id="rDate" required />
+      <div class="toast" id="rateToast"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" style="flex:1;" onclick="closeAddRateModal()">Close</button>
+        <button class="btn btn-green" type="submit" style="flex:1;">Save Rate</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ADD REQUEST MODAL -->
+<div class="modal-backdrop" id="addReqModal">
+  <div class="modal">
+    <h3>⚡ Add Spot Request</h3>
+    <form onsubmit="addRequestEntry(event)">
+      <label>Project / Requester Name</label>
+      <input type="text" id="qRequester" required placeholder="e.g. Site A / Rahul" />
+      <label>Item Name</label>
+      <input type="text" id="qItem" list="knownItemsList" required placeholder="Material name" oninput="suggestCheapestShop()" />
+      <datalist id="knownItemsList"></datalist>
+      <label>Quantity (Qty)</label>
+      <input type="text" id="qQty" value="1" placeholder="e.g. 2 pcs, 5m" />
+      <label>Shop (Optional)</label>
+      <input type="text" id="qShop" placeholder="Optional shop name" />
+      <div class="muted" id="shopSuggestion" style="margin-top:7px;"></div>
+      <div class="toast" id="reqToast"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" style="flex:1;" onclick="closeAddReqModal()">Close</button>
+        <button class="btn btn-green" type="submit" style="flex:1;">Add Request</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -518,10 +559,10 @@
     <label>New / Bought Price (Optional)</label>
     <input type="number" step="0.01" id="buyPriceInput" placeholder="Enter price to update Rate Master" />
     <div class="modal-actions">
-      <button class="btn btn-ghost" style="flex:1;" onclick="confirmBuy(true)">Skip & Mark Bought</button>
-      <button class="btn btn-green" style="flex:1;" onclick="confirmBuy(false)">Save & Mark Bought</button>
+      <button class="btn btn-ghost" type="button" style="flex:1;" onclick="confirmBuy(true)">Skip & Mark Bought</button>
+      <button class="btn btn-green" type="button" style="flex:1;" onclick="confirmBuy(false)">Save & Mark Bought</button>
     </div>
-    <button class="btn btn-ghost" style="width:100%; margin-top:8px;" onclick="closeBuyModal()">Cancel</button>
+    <button class="btn btn-ghost" type="button" style="width:100%; margin-top:8px;" onclick="closeBuyModal()">Cancel</button>
   </div>
 </div>
 
@@ -535,24 +576,28 @@
     <label>New Price</label>
     <input type="number" step="0.01" id="editRatePrice" required />
     <div class="modal-actions">
-      <button class="btn btn-ghost" style="flex:1;" onclick="closeEditRateModal()">Cancel</button>
-      <button class="btn btn-green" style="flex:1;" onclick="saveEditedRate()">Update Price</button>
+      <button class="btn btn-ghost" type="button" style="flex:1;" onclick="closeEditRateModal()">Cancel</button>
+      <button class="btn btn-green" type="button" style="flex:1;" onclick="saveEditedRate()">Update Price</button>
     </div>
   </div>
 </div>
 
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzGAhHNdaqdZnz38fR0PsGP45XQQnr99CN7EdiMgET0VftKEfpoLRKtXhegGma5T5Ad_A/exec";
+  const SCRIPT_URL = "YOUR_APPS_SCRIPT_WEB_APP_URL";
+  const PAGE_SIZE = 20;
+
   let ratesData = [];
   let requestsData = [];
   let statusFilter = "Pending";
+  let rateLimit = PAGE_SIZE;
+  let reqLimit = PAGE_SIZE;
+
   let activeBuyReq = null;
   let activeEditRate = null;
   let deferredInstallPrompt = null;
 
   document.getElementById("rDate").valueAsDate = new Date();
 
-  // Service Worker Registration
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch((err) => {
@@ -561,7 +606,6 @@
     });
   }
 
-  // Android / Desktop PWA Install Prompt
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;
@@ -579,6 +623,26 @@
   window.addEventListener("appinstalled", () => {
     document.getElementById("installBtn").classList.remove("show");
   });
+
+  function openAddRateModal() {
+    document.getElementById("rateToast").textContent = "";
+    document.getElementById("addRateModal").classList.add("show");
+    setTimeout(() => document.getElementById("rItem").focus(), 50);
+  }
+
+  function closeAddRateModal() {
+    document.getElementById("addRateModal").classList.remove("show");
+  }
+
+  function openAddReqModal() {
+    document.getElementById("reqToast").textContent = "";
+    document.getElementById("addReqModal").classList.add("show");
+    setTimeout(() => document.getElementById("qRequester").focus(), 50);
+  }
+
+  function closeAddReqModal() {
+    document.getElementById("addReqModal").classList.remove("show");
+  }
 
   function norm(str) {
     return String(str || "")
@@ -674,41 +738,58 @@
     if (shop) document.getElementById("qShop").value = shop;
   }
 
+  function onRateSearchChange() {
+    rateLimit = PAGE_SIZE;
+    renderRates();
+  }
+
+  function showMoreRates() {
+    rateLimit += PAGE_SIZE;
+    renderRates();
+  }
+
   function renderRates() {
     const rawQ = document.getElementById("rateSearch").value.trim();
     const qNorm = norm(rawQ);
     const summaryBox = document.getElementById("rateLookupSummary");
+    const metaBox = document.getElementById("rateMeta");
     const listBox = document.getElementById("rateList");
+    const moreWrap = document.getElementById("rateMoreWrap");
 
-    const filtered = qNorm
+    const allMatched = qNorm
       ? ratesData.filter(r => fuzzyMatch(r.item, qNorm) || norm(r.shop).includes(qNorm))
-      : ratesData.slice().reverse().slice(0, 15);
+      : ratesData.slice().reverse();
 
     let cheapestRowIndex = null;
 
-    if (qNorm && filtered.length) {
-      const sortedByPrice = filtered.slice().sort((a, b) => a.price - b.price);
+    if (qNorm && allMatched.length) {
+      const sortedByPrice = allMatched.slice().sort((a, b) => a.price - b.price);
       const cheapest = sortedByPrice[0];
       cheapestRowIndex = cheapest.rowIndex;
 
       summaryBox.innerHTML = `
         <div class="cheapest-box">
           <div class="cheapest-title">🏆 Cheapest Rate: ${cheapest.price} — ${escapeHtml(cheapest.shop || "Shop N/A")}</div>
-          <div class="cheapest-sub">Item: ${escapeHtml(cheapest.item)} · ${filtered.length} record(s) matched</div>
+          <div class="cheapest-sub">Item: ${escapeHtml(cheapest.item)} · ${allMatched.length} record(s) matched</div>
         </div>
       `;
-    } else if (qNorm && !filtered.length) {
-      summaryBox.innerHTML = `<div class="muted" style="margin:8px 0;">No matching rates found. You can add it below.</div>`;
+    } else if (qNorm && !allMatched.length) {
+      summaryBox.innerHTML = `<div class="muted" style="margin:8px 0;">No matching rates found. Tap "+ Add New Rate" above to add it.</div>`;
     } else {
       summaryBox.innerHTML = "";
     }
 
-    if (!filtered.length) {
-      listBox.innerHTML = `<div class="muted" style="padding:10px 0;">No rates added yet.</div>`;
+    if (!allMatched.length) {
+      metaBox.innerHTML = "";
+      listBox.innerHTML = `<div class="muted" style="padding:12px 0;">No rates added yet.</div>`;
+      moreWrap.innerHTML = "";
       return;
     }
 
-    listBox.innerHTML = filtered.map(r => {
+    const visibleItems = allMatched.slice(0, rateLimit);
+    metaBox.innerHTML = `<span>Showing ${visibleItems.length} of ${allMatched.length}</span><span>Limit: 20/page</span>`;
+
+    listBox.innerHTML = visibleItems.map(r => {
       const isCheapest = qNorm && r.rowIndex === cheapestRowIndex;
       return `
         <div class="row-item ${isCheapest ? "is-cheapest" : ""}">
@@ -726,6 +807,14 @@
         </div>
       `;
     }).join("");
+
+    const remaining = allMatched.length - visibleItems.length;
+    if (remaining > 0) {
+      const nextStep = Math.min(PAGE_SIZE, remaining);
+      moreWrap.innerHTML = `<button class="btn btn-more" onclick="showMoreRates()">Show More (+${nextStep}) · ${remaining} more available</button>`;
+    } else {
+      moreWrap.innerHTML = "";
+    }
   }
 
   function openEditRate(rowIndex, item, shop, price) {
@@ -788,6 +877,7 @@
     document.getElementById("rPrice").value = "";
     document.getElementById("rateToast").style.color = "#15803d";
     document.getElementById("rateToast").textContent = "✔ Saved to Rate Master!";
+    setTimeout(() => closeAddRateModal(), 500);
   }
 
   async function uploadCsv(e) {
@@ -833,9 +923,20 @@
 
   function setStatusFilter(st) {
     statusFilter = st;
+    reqLimit = PAGE_SIZE;
     document.getElementById("chipPending").classList.toggle("active", st === "Pending");
     document.getElementById("chipBought").classList.toggle("active", st === "Bought");
     document.getElementById("chipAll").classList.toggle("active", st === "All");
+    renderRequests();
+  }
+
+  function onReqFilterChange() {
+    reqLimit = PAGE_SIZE;
+    renderRequests();
+  }
+
+  function showMoreRequests() {
+    reqLimit += PAGE_SIZE;
     renderRequests();
   }
 
@@ -875,6 +976,7 @@
     document.getElementById("reqToast").style.color = "#15803d";
     document.getElementById("reqToast").textContent = "✔ Request added!";
     renderRequests();
+    setTimeout(() => closeAddReqModal(), 500);
   }
 
   function renderRequests() {
@@ -889,9 +991,9 @@
       if (statusFilter !== "All" && r.status !== statusFilter) return false;
       if (!fNorm) return true;
       return (
-        fuzzyMatch(r.requester, fNorm) ||
-        fuzzyMatch(r.item, fNorm) ||
-        fuzzyMatch(r.shop, fNorm)
+        norm(r.requester).includes(fNorm) ||
+        norm(r.item).includes(fNorm) ||
+        norm(r.shop).includes(fNorm)
       );
     });
 
@@ -916,15 +1018,23 @@
       return Number(b.rowIndex || 0) - Number(a.rowIndex || 0);
     });
 
+    const metaBox = document.getElementById("reqMeta");
     const box = document.getElementById("requestList");
+    const moreWrap = document.getElementById("reqMoreWrap");
+
     if (!list.length) {
+      metaBox.innerHTML = "";
       box.innerHTML = `<div class="muted" style="padding:12px 0;">No items found for this filter.</div>`;
+      moreWrap.innerHTML = "";
       return;
     }
 
+    const visibleList = list.slice(0, reqLimit);
+    metaBox.innerHTML = `<span>Showing ${visibleList.length} of ${list.length}</span><span>Limit: 20/page</span>`;
+
     const grouped = [];
     const mapByDate = new Map();
-    for (const item of list) {
+    for (const item of visibleList) {
       if (!mapByDate.has(item._displayDate)) {
         const group = { date: item._displayDate, items: [] };
         mapByDate.set(item._displayDate, group);
@@ -964,6 +1074,14 @@
         </div>
       `;
     }).join("");
+
+    const remaining = list.length - visibleList.length;
+    if (remaining > 0) {
+      const nextStep = Math.min(PAGE_SIZE, remaining);
+      moreWrap.innerHTML = `<button class="btn btn-more" onclick="showMoreRequests()">Show More (+${nextStep}) · ${remaining} more available</button>`;
+    } else {
+      moreWrap.innerHTML = "";
+    }
   }
 
   function openBuyModal(rowIndex) {
